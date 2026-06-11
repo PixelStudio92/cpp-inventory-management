@@ -1,0 +1,153 @@
+#ifndef CHARACTER_H
+#define CHARACTER_H
+
+#include "item.h"
+
+class Character {
+private:
+    std::string name;
+    Item inventory[10];
+public:
+    Character(const std::string& name = "");
+    std::string getName() const;
+    void setName(const std::string& name);
+    int addInventarItem(const Item& item);
+    Item removeInventarItem(int slot);
+};
+g
+#endif
+#include "character.h"
+
+Character::Character(const std::string& name) : name(name) {}
+
+std::string Character::getName() const { return name; }
+
+void Character::setName(const std::string& name) { this->name = name; }
+
+int Character::addInventarItem(const Item& item) {
+    for (int i = 0; i < 10; i++) {
+        if (!inventory[i].getIsValid()) {
+            inventory[i] = item;
+            return i;
+        }
+    }
+    return -1;
+}
+
+Item Character::removeInventarItem(int slot) {
+    if (slot < 0 || slot >= 10 || !inventory[slot].getIsValid()) {
+        return Item("", false);
+    }
+    Item removed = inventory[slot];
+    inventory[slot] = Item("", false);
+    return removed;
+}
+#ifndef HERO_H
+#define HERO_H
+
+#include "character.h"
+
+class Hero : public Character {
+private:
+    Item equipment[5];
+public:
+    Hero(const std::string& name = "");
+    int addEquipmentItem(const Item& item);
+    Item removeEquipmentItem(int slot);
+};
+
+#endif
+
+#include "hero.h"
+
+Hero::Hero(const std::string& name) : Character(name) {}
+
+int Hero::addEquipmentItem(const Item& item) {
+    for (int i = 0; i < 5; i++) {
+        if (!equipment[i].getIsValid()) {
+            equipment[i] = item;
+            return i;
+        }
+    }
+    return -1;
+}
+
+Item Hero::removeEquipmentItem(int slot) {
+    if (slot < 0 || slot >= 5 || !equipment[slot].getIsValid()) {
+        return Item("", false);
+    }
+    Item removed = equipment[slot];
+    equipment[slot] = Item("", false);
+    return removed;
+}
+
+#ifndef ITEM_H
+#define ITEM_H
+
+#include <string>
+
+class Item {
+private:
+    std::string name;
+    bool isValid;
+public:
+    Item(const std::string& name = "", bool isValid = false);
+    std::string getName() const;
+    bool getIsValid() const;
+    void setName(const std::string& name);
+    void setIsValid(bool isValid);
+};
+
+#endif
+
+#include "item.h"
+
+Item::Item(const std::string& name, bool isValid) : name(name), isValid(isValid) {}
+
+std::string Item::getName() const { return name; }
+
+bool Item::getIsValid() const { return isValid; }
+
+void Item::setName(const std::string& name) { this->name = name; }
+
+void Item::setIsValid(bool isValid) { this->isValid = isValid; }
+
+/* character.h */
+#ifndef CHARACTER_H
+#define CHARACTER_H
+
+#include "item.h"
+
+class Character {
+private:
+    std::string name;
+    Item inventory[10];
+public:
+    Character(const std::string& name = "");
+    std::string getName() const;
+    void setName(const std::string& name);
+    int addInventarItem(const Item& item);
+    Item removeInventarItem(int slot);
+};
+
+#endif
+#include "hero.h"
+#include <iostream>
+
+int main() {
+    Hero hero("Held");
+    Character enemy("Gegner");
+
+    enemy.addInventarItem(Item("Schwert", true));
+    enemy.addInventarItem(Item("Schild", true));
+    
+    Item gewonnen = enemy.removeInventarItem(0);
+    if (gewonnen.getIsValid()) {
+        int slot = hero.addInventarItem(gewonnen);
+        if (slot == -1) {
+            std::cout << "Kein Platz mehr vorhanden!\n";
+        }
+    }
+
+    return 0;
+}
